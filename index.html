@@ -42,6 +42,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #tmain p{font-size:clamp(16px,1.6vw,19px);color:#c5cfdd;margin:0 0 26px;max-width:52ch}
 #tmain .acts{display:flex;gap:12px;flex-wrap:wrap}
 #tload{color:var(--mute);font-size:14px;margin-top:14px;min-height:1.4em}
+#tfb{color:var(--mute);font-size:13px;margin:6px 0 0}#tfb a,.fbline a{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
+.fbline{color:#c5cfdd;font-size:14px;margin:14px 0 0;overflow-wrap:anywhere}.setrow .mail{color:var(--ink);overflow-wrap:anywhere}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.35}}
 .blink{animation:bl 1.4s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
 /* intro */
@@ -303,6 +306,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
   #tmain{bottom:6vh}
 }
 .arg .at{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* телефон: все окна (кроме карты и диалогов) мельче */
+@media (max-width:700px),(max-height:500px){
+  #spanel:not(:has(#gbody)){zoom:.82;max-height:calc((100vh - 16px) / .82)}
+  #spanel:has(#gbody) .ghead h2{font-size:18px}#spanel:has(#gbody) #ghint{font-size:13px}
+  #spanel:has(#gbody) .gq{font-size:15px}#spanel:has(#gbody) .opt{font-size:13.5px}#spanel:has(#gbody) .expl{font-size:13px}
+  #spanel:has(#gbody) .sub{font-size:13.5px}
+}
+@media (max-width:700px),(max-height:500px){
+  .opt{font-size:14px;padding:9px 14px;min-height:42px}
+  .gq{font-size:16px;margin:6px 0 10px}
+  .pq{gap:12px;margin-bottom:10px}.pq img{width:60px;height:60px}.pq b{font-size:13px}.pq p{font-size:15px}
+  .expl{font-size:13.5px}
+}
 @media (max-width:700px),(max-height:500px),(hover:none) and (pointer:coarse){kbd{display:none!important}}
 @media (max-width:700px),(max-height:500px){
   #ltop .card{display:none!important}
@@ -442,12 +459,12 @@ body[data-season=autumn] .sfx i:nth-child(3n){background:#e0a030}body[data-seaso
   #search{padding:8px}#search:not(:focus-within) #chips{display:none}
   #stat{max-height:calc(100vh - 152px);overflow:auto}
   .duel.sm{margin:0 0 8px}.duel.sm .side img{display:none}.duel.sm .side{width:auto}
-  .pq{margin-bottom:8px}.pq img{width:56px;height:56px}.pq p{font-size:16px;margin:2px 0 0}
+  .pq{margin-bottom:8px}.pq img{width:56px;height:56px}.pq p{font-size:14.5px;margin:2px 0 0}
   .duel .side img{height:90px}
   #dlg{width:min(600px,calc(100vw - 290px))}
   #loc:has(#dlg[style*="block"]) .actor{bottom:4%}
   #loc:has(#dlg[style*="block"]) .actor img{height:66vh}
-  .panel:has(.args) .arg .at{font-size:13px;padding-top:4px}.panel:has(.args) .sub{display:none}.panel:has(.args) h2{margin-bottom:6px;font-size:19px}.panel:has(.args) .foot{margin-top:8px}.panel:has(.args) .foot .btn{min-height:38px;padding:8px 10px}.arg{padding:8px 12px}.args{gap:8px}.arg img{width:40px;height:40px}
+  .panel:has(.args) .arg .at{font-size:13px;padding-top:4px}.panel:has(.args) .sub{display:none}.panel:has(.args) h2{margin-bottom:12px;font-size:19px}.panel:has(.args) .foot{margin-top:2px}.panel:has(.args) .foot .btn{min-height:38px;padding:8px 10px}.arg{padding:8px 12px}.args{gap:8px}.arg img{width:40px;height:40px}
   .sheet{padding:6px 48px}.panel{width:min(660px,100%);max-height:calc(100vh - 12px);padding:10px 16px}
   .ghead h2{font-size:19px;margin:0}#ghint{font-size:13px;margin:2px 0 0}#gwrap{margin-top:4px}#gbody{min-height:0}
   #gbody[data-g=pipes]{zoom:.62}#gbody[data-g=catch]{zoom:.7}#gbody[data-g=rhythm]{zoom:.62}#gbody[data-g=lights]{zoom:.6}#gbody[data-g=cover]{zoom:.58}#gbody[data-g=sort]{zoom:.72}
@@ -471,6 +488,7 @@ body.day #msvg #smog{fill-opacity:.35}body.day #msvg #clouds{opacity:.45}body.da
     <p>Один год, один город и ваши решения. Смог, пробки, коррупция и тысячи жителей, которые ждут перемен. Каждый выбор в игре — голос в гражданском опросе о будущем Бишкека.</p>
     <div class="acts" id="tacts"></div>
     <div id="tload">Загрузка…</div>
+    <p id="tfb">Вопрос, идея или нашли ошибку? <a href="mailto:mayor.sealmulator@gmail.com?subject=%D0%A1%D0%B8%D0%BC%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%20%D0%BC%D1%8D%D1%80%D0%B0%3A%20%D0%BE%D1%82%D0%B7%D1%8B%D0%B2">Напишите нам</a></p>
   </div>
 </section>
 
@@ -540,8 +558,8 @@ body.day #msvg #smog{fill-opacity:.35}body.day #msvg #clouds{opacity:.45}body.da
 <div id="rot" class="glass">Игра горизонтальная: поверните телефон <button id="rotx" class="btn" style="min-height:34px;padding:4px 12px">Ок</button></div>
 
 <script src="analytics.js"></script>
-<script src="data.js"></script>
-<script src="npc.js"></script>
-<script src="game.js"></script>
+<script src="data.js?v=2026-12-12b"></script>
+<script src="npc.js?v=2026-12-12b"></script>
+<script src="game.js?v=2026-12-12b"></script>
 </body>
 </html>

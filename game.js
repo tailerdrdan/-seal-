@@ -222,12 +222,16 @@ function consentScreen(after) {
   const done = v => { Analytics.setConsent(v); closeSheet(); SND.ui(); after && after(); };
   $('#cyes').onclick = () => done(true); $('#cno').onclick = () => done(false); $('#cyes').focus({ preventScroll: true });
 }
+// обратная связь
+const MAIL = 'mayor.sealmulator@gmail.com';
+const mailHref = topic => `mailto:${MAIL}?subject=${encodeURIComponent('Симулятор мэра: ' + topic)}`;
 function settings() {
   const on = Analytics.consent(), id = Analytics.anonId();
   sheet(`<h2>Настройки</h2>
     <div class="setrow"><div><b>Анонимная статистика</b><p class="mute">Какие проблемы вы открываете и какие решения выбираете. Без имени и текстов.</p></div>
       <button class="tgl ${on ? 'on' : ''}" id="sc" role="switch" aria-checked="${on}" aria-label="Анонимная статистика"><i></i></button></div>
     <div class="setrow"><div><b>Анонимный номер</b><p class="mute">${on ? `<code>${esc(id.slice(0, 8))}…</code> · не связан с вами. ` : ''}Сброс создаст новый номер и удалит неотправленные события.</p></div><button class="btn" id="sr">Сбросить ID</button></div>
+    <div class="setrow"><div><b>Написать разработчикам</b><p class="mute">Вопрос, идея или нашли ошибку? <span class="mail">${MAIL}</span></p></div><a class="btn" href="${mailHref('отзыв')}">Написать</a></div>
     <div class="setrow"><div><b>Звук</b><p class="mute">Музыка, звуки города и голос тюленя.</p></div><button class="tgl ${SND.on ? 'on' : ''}" id="ss" role="switch" aria-checked="${SND.on}" aria-label="Звук"><i></i></button></div>
     ${!$('#title').classList.contains('on') && S && S.season === 3 && S.inSeason > 0 && S.inSeason < 3 && !S.ended ? '<div class="setrow"><div><b>Финал года</b><p class="mute">Завершить последний сезон и перейти к теледебатам и выборам.</p></div><button class="btn" id="sdeb">К теледебатам</button></div>' : ''}
     <div class="foot">${$('#title').classList.contains('on') ? '<span></span>' : '<button class="btn" id="smenu">← Главное меню</button>'}<button class="btn pri" id="sx">Готово</button></div>`);
@@ -1006,6 +1010,7 @@ function result(win, total) {
   S.over = 1; save();
   if (!S.counted) { S.counted = 1; save(); stPut(d => { d.finished = (d.finished || 0) + 1; d.wins = (d.wins || 0) + (win ? 1 : 0); }); }
   $('#eres').innerHTML = `<div class="verdict2 ${win ? 'w' : 'l'}"><b>${esc(verdict)}</b><span>${win ? (pres ? 'Рейтинг 60+ и вложения в город открыли дорогу в президенты.' : `Для президентских выборов нужно ещё: рейтинг 60 (у вас ${S.rating}) и вложения ${GOAL} сомов (у вас ${S.invested}).`) : 'Горожане поверили обещаниям соперника. Попробуйте решать больше проблем и готовиться к дебатам фактами.'}</span></div>
+    <p class="fbline">Понравилось или есть идея, что улучшить? Напишите нам: <a href="${mailHref('после игры')}">${MAIL}</a></p>
     <div class="foot"><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="cp">Скопировать итоги</button><button class="btn" id="post">Постер для соцсетей</button><button class="btn" id="plan">Мой план для Бишкека</button><button class="btn" id="opn">Что выбирают другие</button></span><button class="btn pri" id="again">Сыграть ещё раз</button></div>`;
   $('#cp').onclick = async () => { const t = `Я сыграл(а) в «Симулятор мэра: Бишкек» за ${nm}. ${verdict} Рейтинг ${S.rating}, вложено ${S.invested} сомов.\nМои решения:\n${S.log.map(d => `• ${d.p}: ${d.s}`).join('\n')}`;
     try { await navigator.clipboard.writeText(t); $('#cp').textContent = 'Скопировано'; } catch (e) { $('#cp').textContent = 'Не удалось скопировать'; } };

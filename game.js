@@ -442,7 +442,12 @@ const CHIPS = [['all', 'Всё'], ['prob', 'Проблемы'], ['gov', 'Мес�
 $('#chips').innerHTML = CHIPS.map(([k, t]) => `<button data-c="${k}" class="${k === 'all' ? 'on' : ''}">${t}</button>`).join('');
 $('#chips').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; filt = b.dataset.c; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b)); renderPins(); };
 $('#q').oninput = e => { query = e.target.value; renderPins(); };
-$('#results').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const l = locOf(b.dataset.go); flyTo(l.x, l.y - 60, 1); setTimeout(() => openCard(l.id), 620); };
+// на телефоне поиск спрятан за кнопкой с лупой
+const qCompact = () => matchMedia('(max-width:700px),(max-height:500px)').matches;
+const qShow = on => { $('#search').classList.toggle('open', on); $('#qbtn').setAttribute('aria-expanded', on ? 'true' : 'false'); $('#qbtn').setAttribute('aria-label', on ? 'Закрыть поиск' : 'Открыть поиск'); if (on) setTimeout(() => $('#q').focus({ preventScroll: true }), 50); };
+$('#qbtn').onclick = () => qShow(!$('#search').classList.contains('open'));
+$('#q').addEventListener('keydown', e => { if (e.key === 'Escape' && qCompact()) { qShow(false); $('#qbtn').focus(); } });
+$('#results').onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const l = locOf(b.dataset.go); if (qCompact()) qShow(false); flyTo(l.x, l.y - 60, 1); setTimeout(() => openCard(l.id), 620); };
 $('#statToggle').onclick = () => $('#stat').classList.toggle('show');
 
 function openCard(id) {
@@ -651,6 +656,7 @@ $('#dtext').addEventListener('click', () => twFull?.());
 addEventListener('keydown', e => { if ($('#dlg').style.display !== 'block' || $('#sheet').classList.contains('on') || !$('#loc').classList.contains('on')) return;
   const b = $(`#dbtns [data-i="${+e.key - 1}"]`); if (b) { e.preventDefault(); b.click(); } else if (e.key === ' ' && twFull) { e.preventDefault(); twFull(); } });
 function closeDlg() { $('#dlg').style.display = 'none'; }
+if (window.ResizeObserver) new ResizeObserver(() => $('#loc').style.setProperty('--dh', $('#dlg').offsetHeight + 'px')).observe($('#dlg'));
 
 function talk(p) {
   if (!S.solved[p.id]) stPut(d => { d.att[p.cat] = (d.att[p.cat] || 0) + 1; d.probs[p.id] = (d.probs[p.id] || 0) + 1; });
@@ -664,7 +670,7 @@ function talk(p) {
 }
 function advCard(side, a) {
   const ad = ADV[a.adv];
-  return `<div class="arg" style="--c:${side === 'pro' ? 'var(--good)' : 'var(--bad)'}"><img src="${npcImg('adv-' + a.adv, ad.role, side === 'pro' ? 0 : 2, true)}" alt=""><div><span class="lab" style="background:${side === 'pro' ? 'var(--good)' : 'var(--bad)'}">${side === 'pro' ? 'За' : 'Против'}</span><b>${esc(ad.name)}</b><small>${esc(ad.role)}</small>${esc(a.t)}</div></div>`;
+  return `<div class="arg" style="--c:${side === 'pro' ? 'var(--good)' : 'var(--bad)'}"><img src="${npcImg('adv-' + a.adv, ad.role, side === 'pro' ? 0 : 2, true)}" alt=""><div><span class="lab" style="background:${side === 'pro' ? 'var(--good)' : 'var(--bad)'}">${side === 'pro' ? 'За' : 'Против'}</span><b>${esc(ad.name)}</b><small>${esc(ad.role)}</small><p class="at">${esc(a.t)}</p></div></div>`;
 }
 function args(p) {
   closeDlg(); Analytics.track('arguments_viewed', { problem_id: p.id });
@@ -1081,17 +1087,19 @@ function bribe(b) {
 // ================= мини-игры =================
 // GAME.id меняется при каждом запуске/выходе: таймеры старых игр сами останавливаются. GAME.paused — пауза.
 const GAME = { id: 0, paused: false };
+// на телефоне/сенсорном экране не упоминаем клавиатуру
+const NOKEY = () => matchMedia('(max-width:700px),(max-height:500px),(hover:none) and (pointer:coarse)').matches;
 const INSTR = {
   pipes: 'Нажимайте на трубы, чтобы поворачивать их. Соедините станцию с домами, пока не вышло время.',
   sort: 'Читайте, что за предмет, и отправляйте его в правильный бак. После ответа появится подсказка.',
-  quiz: 'Выберите правильный ответ. После каждого вопроса вы узнаете, почему это так. Можно отвечать клавишами 1–3.',
+  quiz: 'Выберите правильный ответ. После каждого вопроса вы узнаете, почему это так.' + (NOKEY() ? '' : ' Можно отвечать клавишами 1–3.'),
   catch: 'Нажимайте на нужные цели, пока они не исчезли. Ошибки уменьшают результат.',
-  lights: 'Вы управляете светофором на перекрёстке. Нажимайте «Переключить» (или пробел), чтобы пропускать ту улицу, где очередь длиннее. Если очередь дойдёт до края, образуется пробка.',
+  lights: 'Вы управляете светофором на перекрёстке. Нажимайте «Переключить»' + (NOKEY() ? '' : ' (или пробел)') + ', чтобы пропускать ту улицу, где очередь длиннее. Если очередь дойдёт до края, образуется пробка.',
   kickback: 'Перед вами смета подрядчика. Сравните цену в смете со средней ценой на рынке и отметьте завышенные строки. Затем нажмите «Проверить».',
   triage: 'В приёмный покой пришли пациенты. Решите для каждого: нужна помощь срочно, сегодня или можно записаться на приём.',
   cover: 'Нажимайте на клетки карты, чтобы поставить объект. Каждый объект покрывает клетки вокруг себя. Покройте как можно больше нужных клеток.',
   adopt: 'Прочитайте, какая семья пришла в приют, и выберите питомца, который подойдёт им лучше всего.',
-  rhythm: 'Ноты падают по трём дорожкам. Нажимайте на дорожку (или клавиши A, S, D), когда нота касается золотой линии.',
+  rhythm: 'Ноты падают по трём дорожкам. Нажимайте на дорожку' + (NOKEY() ? '' : ' (или клавиши A, S, D)') + ', когда нота касается золотой линии.',
   stamps: 'Проверьте документы по правилам слева. Если всё верно, одобрите. Если есть ошибка, откажите.',
 };
 const COVER = {
@@ -1133,6 +1141,7 @@ function runGame(spec, onWin, onQuit) {
     const pause = v => { GAME.paused = v; $('#gpause').classList.toggle('on', v); if (v) $('#gc').focus({ preventScroll: true }); };
     $('#gp').onclick = () => pause(true); $('#gc').onclick = () => pause(false);
     $('#gm').onclick = () => { pause(false); quit(); };
+    $('#gbody').dataset.g = type;
     ({ sort: gSort, pipes: gPipes, quiz: gQuiz, catch: gCatch, lights: gLights, kickback: gKick, triage: gTriage, cover: gCover, adopt: gAdopt, rhythm: gRhythm, stamps: gStamps })[type](arg, done, lvl, my);
   };
   intro();
@@ -1141,7 +1150,7 @@ function runGame(spec, onWin, onQuit) {
 function gTick(my, f) { const t = setInterval(() => { if (GAME.id !== my || !$('#sheet').classList.contains('on')) return clearInterval(t); if (!GAME.paused) f(0.1); }, 100); return t; }
 function gQuiz(set, done) {
   const qs = shuffle(QUIZ[set]).slice(0, 4); let i = 0, ok = 0, answered = false, busy = false;
-  $('#ghint').textContent = 'Ответьте на вопросы. Каждый правильный ответ приближает решение. Клавиши 1–3 и Enter тоже работают.';
+  $('#ghint').textContent = 'Ответьте на вопросы. Каждый правильный ответ приближает решение.' + (NOKEY() ? '' : ' Клавиши 1–3 и Enter тоже работают.');
   const body = $('#gbody');
   const q = () => {
     const [t, opts] = qs[i]; answered = false;
@@ -1304,7 +1313,7 @@ function gKick(_, done, lvl = 0) {
 // ---------- Сортировка пациентов ----------
 function gTriage(_, done, lvl = 0, my = GAME.id) {
   const P = shuffle(TRIAGE).slice(0, 6 + lvl), CAT = [['Срочно', '#ff5d5d'], ['Сегодня', '#f6b445'], ['По записи', '#3ddc97']]; let i = 0, ok = 0, lock = false;
-  $('#ghint').textContent = 'Определите, насколько срочно каждому нужна помощь. Клавиши 1–3 тоже работают.';
+  $('#ghint').textContent = 'Определите, насколько срочно каждому нужна помощь.' + (NOKEY() ? '' : ' Клавиши 1–3 тоже работают.');
   const r = () => {
     $('#gbody').innerHTML = `<div class="prog"><i style="width:${i / P.length * 100}%"></i></div><div class="patient"><img src="${npcImg('pat' + i + P[i][0].length, ['Студент', 'Учительница', 'Водитель', 'Торговка'][i % 4], 1, true)}" alt=""><div><small class="mute">Пациент ${i + 1} из ${P.length}</small><p>«${esc(P[i][0])}»</p></div></div>
       <div class="bins" style="grid-template-columns:repeat(3,minmax(0,1fr))">${CAT.map(([t, c], k) => `<button class="bin" data-k="${k}" style="background:${c};color:#0b1322"><kbd>${k + 1}</kbd> ${t}</button>`).join('')}</div><div id="ex" class="expl" style="visibility:hidden">.</div>`;
@@ -1367,7 +1376,7 @@ function gRhythm(_, done, lvl = 0, my = GAME.id) {
   const H = 340, LINE = 290, WIN = 34, SPEED = 170 + lvl * 50, DUR = 24, N = 22 + lvl * 8;
   const notes = Array.from({ length: N }, (_, i) => ({ lane: rnd(3), at: 1.2 + i * (DUR - 3) / N + Math.random() * 0.2, st: 0 }));
   let tm = 0, hit = 0, miss = 0, wrong = 0, last = 0, fin = false;
-  $('#ghint').innerHTML = 'Нажимайте дорожку или клавиши <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, когда нота на золотой линии.';
+  $('#ghint').innerHTML = NOKEY() ? 'Нажимайте дорожку, когда нота на золотой линии.' : 'Нажимайте дорожку или клавиши <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, когда нота на золотой линии.';
   $('#gbody').innerHTML = `<div class="rh" id="rh" style="height:${H}px">${[0, 1, 2].map(l => `<button type="button" class="lane" data-l="${l}"><span>${'ASD'[l]}</span></button>`).join('')}<div class="rline" style="top:${LINE}px"></div><div id="rn"></div></div><div class="foot"><span id="sc">Попаданий: 0</span><span class="mute">Музыка: театр оперы и балета</span></div>`;
   const rn = $('#rn');
   notes.forEach((n, i) => { n.el = document.createElement('i'); n.el.className = 'note'; n.el.style.left = (n.lane * 33.33 + 16.66) + '%'; rn.appendChild(n.el); });
